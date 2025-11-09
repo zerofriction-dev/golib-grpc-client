@@ -405,22 +405,51 @@ func (c *masterData) loaded() error {
 			return
 		}
 
-		provinces, err := c.fetchAllProvinces()
-		if err != nil {
-			onceErr = err
-			return
-		}
+		const maxParallelism = 3
+		var (
+			provinces    map[uint32]*master_data.GetProvinceByIdRes
+			districts    map[uint32]*master_data.GetDistrictByIdRes
+			subDistricts map[uint32]*master_data.GetSubDistrictByIdRes
+			wg           sync.WaitGroup
+			errChan      = make(chan error, maxParallelism)
+		)
 
-		districts, err := c.fetchAllDistricts()
-		if err != nil {
-			onceErr = err
-			return
-		}
+		wg.Add(maxParallelism)
+		go func() {
+			defer wg.Done()
+			data, err := c.fetchAllProvinces()
+			if err == nil {
+				provinces = data
+			}
+			errChan <- err
+		}()
 
-		subDistricts, err := c.fetchAllSubDistricts()
-		if err != nil {
-			onceErr = err
-			return
+		go func() {
+			defer wg.Done()
+			data, err := c.fetchAllDistricts()
+			if err == nil {
+				districts = data
+			}
+			errChan <- err
+		}()
+
+		go func() {
+			defer wg.Done()
+			data, err := c.fetchAllSubDistricts()
+			if err == nil {
+				subDistricts = data
+			}
+			errChan <- err
+		}()
+
+		wg.Wait()
+		close(errChan)
+
+		for err := range errChan {
+			if err != nil {
+				onceErr = err
+				return
+			}
 		}
 
 		c.mu.Lock()

@@ -1,4 +1,4 @@
-module github.com/zerofriction/grpc-client
+module gitlab.zerofriction.dev/golibs/grpc-client
 
 go 1.24.0
 

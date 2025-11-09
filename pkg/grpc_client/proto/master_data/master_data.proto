@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package services;
+option go_package="./pkg/grpc_client/proto/master_data;master_data";
+import "google/protobuf/empty.proto";
+
+service MasterData{
+    rpc GetAllProvince(GetAllProvinceReq) returns(stream GetAllProvinceRes); 
+    rpc GetAllDistrict(GetAllDistrictReq) returns(stream GetAllDistrictRes); 
+    rpc GetAllSubDistrict(GetAllSubDistrictReq) returns(stream GetAllSubDistrictRes); 
+    rpc GetProvinceById(GetProvinceByIdReq) returns(GetProvinceByIdRes);
+    rpc GetDistrictById(GetDistrictByIdReq) returns(GetDistrictByIdRes);
+    rpc GetSubDistrictById(GetSubDistrictByIdReq) returns(GetSubDistrictByIdRes);
+    rpc GetColorById(GetColorByIdReq) returns(GetColorRes);
+    rpc GetColors(google.protobuf.Empty) returns(stream GetColorRes);
+    rpc GetBrandById(GetBrandByIdReq) returns(GetBrandRes);
+    rpc GetModelById(GetModelByIdReq) returns(GetModelRes);
+}
+
+message GetAllProvinceReq{
+}
+
+message GetAllProvinceRes{
+    GetProvinceByIdRes province = 1;
+}
+
+message GetAllDistrictReq{
+}
+
+message GetAllDistrictRes{
+    GetDistrictByIdRes district = 1;
+}
+
+message GetAllSubDistrictReq{
+}
+
+message GetAllSubDistrictRes{
+    GetSubDistrictByIdRes sub_district = 1;
+}
+
+message GetDistrictByIdReq{
+    uint32 district_id = 1;
+}
+
+message GetDistrictByIdRes{
+    uint32 id = 1;
+    string name_th = 2;
+    string name_en = 3;
+    uint32 provicne_id = 4;
+}
+
+message GetProvinceByIdReq{
+    uint32 province_id = 1;
+}
+
+message GetProvinceByIdRes{
+    sint32 id = 1;
+    string name_th = 2;
+    string name_th_short = 3;
+    string name_en = 4;
+    sint32 region_id = 5;
+}
+
+message GetSubDistrictByIdReq{
+    uint32 id = 1;
+}
+
+message GetSubDistrictByIdRes{
+    uint32 id = 1;
+    string name_th = 2;
+    string name_en = 3;
+    uint32 district_id = 4; // wrong name
+    uint32 sub_district_id = 5;
+    string zip_code = 6;
+}
+
+message GetColorByIdReq{
+    string id = 1;
+}
+
+message GetColorRes{
+    string id = 1;
+    string name = 2;
+    string slug = 3;
+    string color = 4;
+    string image_path = 5;
+}
+
+message GetBrandByIdReq{
+    string id = 1;
+}
+
+message GetBrandRes{
+    string id = 1;
+    string name = 2;
+    bool   is_active = 3;
+    string image_path = 4;
+    string thumbnail_path = 5;
+}
+
+message GetModelByIdReq{
+    string id = 1;
+}
+
+message GetModelRes{
+    string id = 1;
+    string name = 2;
+    string brand_id = 3;
+    bool   is_active = 4;
+}

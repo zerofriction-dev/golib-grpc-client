@@ -93,6 +93,9 @@ func WithFiberRoute(router fiber.Router, path string, methods ...string) CacheOp
 func NewMasterDataClient(client master_data.MasterDataClient, ctx context.Context) GrpcClientMasterData {
 	instance := GetInstance()
 	instance.UseClient(client, ctx)
+	if err := instance.loaded(); err != nil {
+		fmt.Printf("NewMasterDataClient error: %v", err)
+	}
 	return instance
 }
 
@@ -124,10 +127,6 @@ func (c *masterData) UseClient(client master_data.MasterDataClient, ctx context.
 
 // InitFiberRoute forces the cache to load immediately. Optional CacheOptions can be provided (e.g. webhook registration).
 func (c *masterData) InitFiberRoute(opts ...CacheOption) error {
-	if err := c.loaded(); err != nil {
-		return err
-	}
-
 	if len(opts) == 0 {
 		return nil
 	}

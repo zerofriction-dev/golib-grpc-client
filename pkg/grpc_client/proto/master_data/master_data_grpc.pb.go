@@ -30,6 +30,8 @@ const (
 	MasterData_GetColors_FullMethodName          = "/services.MasterData/GetColors"
 	MasterData_GetBrandById_FullMethodName       = "/services.MasterData/GetBrandById"
 	MasterData_GetModelById_FullMethodName       = "/services.MasterData/GetModelById"
+	MasterData_GetAllBrand_FullMethodName        = "/services.MasterData/GetAllBrand"
+	MasterData_GetAllModel_FullMethodName        = "/services.MasterData/GetAllModel"
 )
 
 // MasterDataClient is the client API for MasterData service.
@@ -46,6 +48,8 @@ type MasterDataClient interface {
 	GetColors(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[GetColorRes], error)
 	GetBrandById(ctx context.Context, in *GetBrandByIdReq, opts ...grpc.CallOption) (*GetBrandRes, error)
 	GetModelById(ctx context.Context, in *GetModelByIdReq, opts ...grpc.CallOption) (*GetModelRes, error)
+	GetAllBrand(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[GetBrandRes], error)
+	GetAllModel(ctx context.Context, in *GetAllModelReq, opts ...grpc.CallOption) (grpc.ServerStreamingClient[GetModelRes], error)
 }
 
 type masterDataClient struct {
@@ -192,6 +196,44 @@ func (c *masterDataClient) GetModelById(ctx context.Context, in *GetModelByIdReq
 	return out, nil
 }
 
+func (c *masterDataClient) GetAllBrand(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[GetBrandRes], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &MasterData_ServiceDesc.Streams[4], MasterData_GetAllBrand_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[emptypb.Empty, GetBrandRes]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MasterData_GetAllBrandClient = grpc.ServerStreamingClient[GetBrandRes]
+
+func (c *masterDataClient) GetAllModel(ctx context.Context, in *GetAllModelReq, opts ...grpc.CallOption) (grpc.ServerStreamingClient[GetModelRes], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &MasterData_ServiceDesc.Streams[5], MasterData_GetAllModel_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[GetAllModelReq, GetModelRes]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MasterData_GetAllModelClient = grpc.ServerStreamingClient[GetModelRes]
+
 // MasterDataServer is the server API for MasterData service.
 // All implementations must embed UnimplementedMasterDataServer
 // for forward compatibility.
@@ -206,6 +248,8 @@ type MasterDataServer interface {
 	GetColors(*emptypb.Empty, grpc.ServerStreamingServer[GetColorRes]) error
 	GetBrandById(context.Context, *GetBrandByIdReq) (*GetBrandRes, error)
 	GetModelById(context.Context, *GetModelByIdReq) (*GetModelRes, error)
+	GetAllBrand(*emptypb.Empty, grpc.ServerStreamingServer[GetBrandRes]) error
+	GetAllModel(*GetAllModelReq, grpc.ServerStreamingServer[GetModelRes]) error
 	mustEmbedUnimplementedMasterDataServer()
 }
 
@@ -245,6 +289,12 @@ func (UnimplementedMasterDataServer) GetBrandById(context.Context, *GetBrandById
 }
 func (UnimplementedMasterDataServer) GetModelById(context.Context, *GetModelByIdReq) (*GetModelRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetModelById not implemented")
+}
+func (UnimplementedMasterDataServer) GetAllBrand(*emptypb.Empty, grpc.ServerStreamingServer[GetBrandRes]) error {
+	return status.Errorf(codes.Unimplemented, "method GetAllBrand not implemented")
+}
+func (UnimplementedMasterDataServer) GetAllModel(*GetAllModelReq, grpc.ServerStreamingServer[GetModelRes]) error {
+	return status.Errorf(codes.Unimplemented, "method GetAllModel not implemented")
 }
 func (UnimplementedMasterDataServer) mustEmbedUnimplementedMasterDataServer() {}
 func (UnimplementedMasterDataServer) testEmbeddedByValue()                    {}
@@ -419,6 +469,28 @@ func _MasterData_GetModelById_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MasterData_GetAllBrand_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(emptypb.Empty)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(MasterDataServer).GetAllBrand(m, &grpc.GenericServerStream[emptypb.Empty, GetBrandRes]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MasterData_GetAllBrandServer = grpc.ServerStreamingServer[GetBrandRes]
+
+func _MasterData_GetAllModel_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(GetAllModelReq)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(MasterDataServer).GetAllModel(m, &grpc.GenericServerStream[GetAllModelReq, GetModelRes]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MasterData_GetAllModelServer = grpc.ServerStreamingServer[GetModelRes]
+
 // MasterData_ServiceDesc is the grpc.ServiceDesc for MasterData service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -470,6 +542,16 @@ var MasterData_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "GetColors",
 			Handler:       _MasterData_GetColors_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "GetAllBrand",
+			Handler:       _MasterData_GetAllBrand_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "GetAllModel",
+			Handler:       _MasterData_GetAllModel_Handler,
 			ServerStreams: true,
 		},
 	},

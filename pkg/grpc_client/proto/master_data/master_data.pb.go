@@ -974,6 +974,50 @@ func (x *GetModelRes) GetIsActive() bool {
 	return false
 }
 
+type GetAllModelReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BrandId       string                 `protobuf:"bytes,1,opt,name=brand_id,json=brandId,proto3" json:"brand_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllModelReq) Reset() {
+	*x = GetAllModelReq{}
+	mi := &file_pkg_grpc_client_proto_master_data_master_data_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllModelReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllModelReq) ProtoMessage() {}
+
+func (x *GetAllModelReq) ProtoReflect() protoreflect.Message {
+	mi := &file_pkg_grpc_client_proto_master_data_master_data_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllModelReq.ProtoReflect.Descriptor instead.
+func (*GetAllModelReq) Descriptor() ([]byte, []int) {
+	return file_pkg_grpc_client_proto_master_data_master_data_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *GetAllModelReq) GetBrandId() string {
+	if x != nil {
+		return x.BrandId
+	}
+	return ""
+}
+
 var File_pkg_grpc_client_proto_master_data_master_data_proto protoreflect.FileDescriptor
 
 const file_pkg_grpc_client_proto_master_data_master_data_proto_rawDesc = "" +
@@ -1040,7 +1084,9 @@ const file_pkg_grpc_client_proto_master_data_master_data_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
 	"\bbrand_id\x18\x03 \x01(\tR\abrandId\x12\x1b\n" +
-	"\tis_active\x18\x04 \x01(\bR\bisActive2\xf9\x05\n" +
+	"\tis_active\x18\x04 \x01(\bR\bisActive\"+\n" +
+	"\x0eGetAllModelReq\x12\x19\n" +
+	"\bbrand_id\x18\x01 \x01(\tR\abrandId2\xfb\x06\n" +
 	"\n" +
 	"MasterData\x12L\n" +
 	"\x0eGetAllProvince\x12\x1b.services.GetAllProvinceReq\x1a\x1b.services.GetAllProvinceRes0\x01\x12L\n" +
@@ -1052,7 +1098,9 @@ const file_pkg_grpc_client_proto_master_data_master_data_proto_rawDesc = "" +
 	"\fGetColorById\x12\x19.services.GetColorByIdReq\x1a\x15.services.GetColorRes\x12<\n" +
 	"\tGetColors\x12\x16.google.protobuf.Empty\x1a\x15.services.GetColorRes0\x01\x12@\n" +
 	"\fGetBrandById\x12\x19.services.GetBrandByIdReq\x1a\x15.services.GetBrandRes\x12@\n" +
-	"\fGetModelById\x12\x19.services.GetModelByIdReq\x1a\x15.services.GetModelResB1Z/./pkg/grpc_client/proto/master_data;master_datab\x06proto3"
+	"\fGetModelById\x12\x19.services.GetModelByIdReq\x1a\x15.services.GetModelRes\x12>\n" +
+	"\vGetAllBrand\x12\x16.google.protobuf.Empty\x1a\x15.services.GetBrandRes0\x01\x12@\n" +
+	"\vGetAllModel\x12\x18.services.GetAllModelReq\x1a\x15.services.GetModelRes0\x01B1Z/./pkg/grpc_client/proto/master_data;master_datab\x06proto3"
 
 var (
 	file_pkg_grpc_client_proto_master_data_master_data_proto_rawDescOnce sync.Once
@@ -1066,7 +1114,7 @@ func file_pkg_grpc_client_proto_master_data_master_data_proto_rawDescGZIP() []by
 	return file_pkg_grpc_client_proto_master_data_master_data_proto_rawDescData
 }
 
-var file_pkg_grpc_client_proto_master_data_master_data_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_pkg_grpc_client_proto_master_data_master_data_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_pkg_grpc_client_proto_master_data_master_data_proto_goTypes = []any{
 	(*GetAllProvinceReq)(nil),     // 0: services.GetAllProvinceReq
 	(*GetAllProvinceRes)(nil),     // 1: services.GetAllProvinceRes
@@ -1086,7 +1134,8 @@ var file_pkg_grpc_client_proto_master_data_master_data_proto_goTypes = []any{
 	(*GetBrandRes)(nil),           // 15: services.GetBrandRes
 	(*GetModelByIdReq)(nil),       // 16: services.GetModelByIdReq
 	(*GetModelRes)(nil),           // 17: services.GetModelRes
-	(*emptypb.Empty)(nil),         // 18: google.protobuf.Empty
+	(*GetAllModelReq)(nil),        // 18: services.GetAllModelReq
+	(*emptypb.Empty)(nil),         // 19: google.protobuf.Empty
 }
 var file_pkg_grpc_client_proto_master_data_master_data_proto_depIdxs = []int32{
 	9,  // 0: services.GetAllProvinceRes.province:type_name -> services.GetProvinceByIdRes
@@ -1099,21 +1148,25 @@ var file_pkg_grpc_client_proto_master_data_master_data_proto_depIdxs = []int32{
 	6,  // 7: services.MasterData.GetDistrictById:input_type -> services.GetDistrictByIdReq
 	10, // 8: services.MasterData.GetSubDistrictById:input_type -> services.GetSubDistrictByIdReq
 	12, // 9: services.MasterData.GetColorById:input_type -> services.GetColorByIdReq
-	18, // 10: services.MasterData.GetColors:input_type -> google.protobuf.Empty
+	19, // 10: services.MasterData.GetColors:input_type -> google.protobuf.Empty
 	14, // 11: services.MasterData.GetBrandById:input_type -> services.GetBrandByIdReq
 	16, // 12: services.MasterData.GetModelById:input_type -> services.GetModelByIdReq
-	1,  // 13: services.MasterData.GetAllProvince:output_type -> services.GetAllProvinceRes
-	3,  // 14: services.MasterData.GetAllDistrict:output_type -> services.GetAllDistrictRes
-	5,  // 15: services.MasterData.GetAllSubDistrict:output_type -> services.GetAllSubDistrictRes
-	9,  // 16: services.MasterData.GetProvinceById:output_type -> services.GetProvinceByIdRes
-	7,  // 17: services.MasterData.GetDistrictById:output_type -> services.GetDistrictByIdRes
-	11, // 18: services.MasterData.GetSubDistrictById:output_type -> services.GetSubDistrictByIdRes
-	13, // 19: services.MasterData.GetColorById:output_type -> services.GetColorRes
-	13, // 20: services.MasterData.GetColors:output_type -> services.GetColorRes
-	15, // 21: services.MasterData.GetBrandById:output_type -> services.GetBrandRes
-	17, // 22: services.MasterData.GetModelById:output_type -> services.GetModelRes
-	13, // [13:23] is the sub-list for method output_type
-	3,  // [3:13] is the sub-list for method input_type
+	19, // 13: services.MasterData.GetAllBrand:input_type -> google.protobuf.Empty
+	18, // 14: services.MasterData.GetAllModel:input_type -> services.GetAllModelReq
+	1,  // 15: services.MasterData.GetAllProvince:output_type -> services.GetAllProvinceRes
+	3,  // 16: services.MasterData.GetAllDistrict:output_type -> services.GetAllDistrictRes
+	5,  // 17: services.MasterData.GetAllSubDistrict:output_type -> services.GetAllSubDistrictRes
+	9,  // 18: services.MasterData.GetProvinceById:output_type -> services.GetProvinceByIdRes
+	7,  // 19: services.MasterData.GetDistrictById:output_type -> services.GetDistrictByIdRes
+	11, // 20: services.MasterData.GetSubDistrictById:output_type -> services.GetSubDistrictByIdRes
+	13, // 21: services.MasterData.GetColorById:output_type -> services.GetColorRes
+	13, // 22: services.MasterData.GetColors:output_type -> services.GetColorRes
+	15, // 23: services.MasterData.GetBrandById:output_type -> services.GetBrandRes
+	17, // 24: services.MasterData.GetModelById:output_type -> services.GetModelRes
+	15, // 25: services.MasterData.GetAllBrand:output_type -> services.GetBrandRes
+	17, // 26: services.MasterData.GetAllModel:output_type -> services.GetModelRes
+	15, // [15:27] is the sub-list for method output_type
+	3,  // [3:15] is the sub-list for method input_type
 	3,  // [3:3] is the sub-list for extension type_name
 	3,  // [3:3] is the sub-list for extension extendee
 	0,  // [0:3] is the sub-list for field type_name
@@ -1130,7 +1183,7 @@ func file_pkg_grpc_client_proto_master_data_master_data_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkg_grpc_client_proto_master_data_master_data_proto_rawDesc), len(file_pkg_grpc_client_proto_master_data_master_data_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

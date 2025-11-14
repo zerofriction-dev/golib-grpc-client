@@ -31,6 +31,9 @@ type (
 		GetDistrict(id uint32) (*master_data.GetDistrictByIdRes, error)
 		GetSubDistrict(id uint32) (*master_data.GetSubDistrictByIdRes, error)
 
+		GetAllBrand() ([]*BrandResponse, error)
+		GetAllModel(brandId *uuid.UUID) ([]*ModelResponse, error)
+
 		ReloadCache() error
 		InitFiberRoute(opts ...CacheOption) error
 		UseClient(client master_data.MasterDataClient, ctx context.Context)
@@ -373,6 +376,100 @@ func (c *masterData) GetSubDistrict(id uint32) (*master_data.GetSubDistrictByIdR
 	defer c.mu.RUnlock()
 
 	return c.subDistricts[id], nil
+}
+func (c *masterData) GetAllBrand() ([]*BrandResponse, error) {
+	stream, err := c.client.GetAllBrand(c.ctx, &emptypb.Empty{})
+	if err != nil {
+		return nil, err
+	}
+
+	var res []*BrandResponse
+	for {
+		item, err := stream.Recv()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		if item == nil {
+			continue
+		}
+
+		id, parseErr := uuid.Parse(item.Id)
+		if parseErr != nil {
+			continue
+		}
+
+		brand := &BrandResponse{
+			Id:       id,
+			Name:     item.Name,
+			IsActive: item.IsActive,
+			ImagePath: func(imagePath string) *string {
+				if imagePath == "" {
+					return nil
+				}
+				return &imagePath
+			}(item.ImagePath),
+			ThumbnailPath: func(thumbnailPath string) *string {
+				if thumbnailPath == "" {
+					return nil
+				}
+				return &thumbnailPath
+			}(item.ThumbnailPath),
+		}
+		res = append(res, brand)
+	}
+
+	return res, nil
+}
+
+func (c *masterData) GetAllModel(brandId *uuid.UUID) ([]*ModelResponse, error) {
+	req := &master_data.GetAllModelReq{}
+	if brandId != nil && *brandId != uuid.Nil {
+		req.BrandId = brandId.String()
+	}
+
+	stream, err := c.client.GetAllModel(c.ctx, req)
+	if err != nil {
+		return nil, err
+	}
+
+	var res []*ModelResponse
+	for {
+		item, err := stream.Recv()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		if item == nil {
+			continue
+		}
+
+		id, parseErr := uuid.Parse(item.Id)
+		if parseErr != nil {
+			continue
+		}
+
+		brandUUID := uuid.Nil
+		if item.BrandId != "" {
+			if parsedBrand, err := uuid.Parse(item.BrandId); err == nil {
+				brandUUID = parsedBrand
+			}
+		}
+
+		model := &ModelResponse{
+			Id:       id,
+			Name:     item.Name,
+			IsActive: item.IsActive,
+			BrandId:  brandUUID,
+		}
+		res = append(res, model)
+	}
+
+	return res, nil
 }
 
 // ensureClient validates that the underlying client & context have been configured.

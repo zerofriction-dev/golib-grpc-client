@@ -8,7 +8,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
-	"gitlab.zerofriction.dev/golibs/grpc-client/pkg/grpc_client/proto/master_data"
+	"github.com/zerofriction-dev/golib-grpc-client/pkg/grpc_client/proto/master_data"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
